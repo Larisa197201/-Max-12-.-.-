@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Суффиксы действительных причастий прошедшего времени</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .instruction {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 15px;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        .task-block {
+            margin-bottom: 25px;
+        }
+        .question {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            flex-wrap: wrap;
+            background: #fafbfc;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #edf2f7;
+        }
+        .word-group {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+        input[type="text"] {
+            width: 35px;
+            height: 28px;
+            text-align: center;
+            font-size: 16px;
+            border: none;
+            border-bottom: 2px solid #3498db;
+            background: transparent;
+            margin: 0 4px;
+            outline: none;
+            text-transform: lowercase;
+            transition: all 0.2s;
+        }
+        input[type="text"].long-input {
+            width: 150px;
+        }
+        input[type="text"]:focus {
+            border-bottom-color: #2980b9;
+            background-color: #eaf2f8;
+        }
+        .arrow {
+            color: #95a5a6;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #result {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Суффиксы действительных причастий прошедшего времени</h1>
+    <p class="instruction">Задание А. Вставьте пропущенную букву в суффикс причастия (1 буква) и напишите глагол в начальной форме (инфинитив), от которого оно образовано.</p>
+    
+    <div id="quiz-container"></div>
+    <button onclick="checkAnswers()">Проверить</button>
+    <div id="result"></div>
+</div>
+
+<script>
+    // Данные: причастие (до и после), правильная буква, правильный инфинитив
+    const questions = [
+        { before: "Кле", answer: "и", after: "вший", verb: "клеить" },
+        { before: "ла", answer: "я", after: "вший", verb: "лаять" },
+        { before: "ненавид", answer: "е", after: "вший", verb: "ненавидеть" },
+        { before: "ве", answer: "я", after: "вший", verb: "веять" },
+        { before: "готов", answer: "и", after: "вшийся", verb: "готовиться" },
+        { before: "раска", answer: "я", after: "вшийся", verb: "раскаяться" },
+        { before: "наде", answer: "я", after: "вшийся", verb: "надеяться" },
+        { before: "зате", answer: "я", after: "вший", verb: "затеять" },
+        { before: "замет", answer: "и", after: "вший", verb: "заметить" },
+        { before: "обид", answer: "е", after: "вшийся", verb: "обидеться" },
+        { before: "лаз", answer: "и", after: "вший", verb: "лазить" },
+        { before: "вытерп", answer: "е", after: "вший", verb: "вытерпеть" },
+        { before: "муч", answer: "и", after: "вшийся", verb: "мучиться" },
+        { before: "обезум", answer: "е", after: "вший", verb: "обезуметь" },
+        { before: "исправ", answer: "и", after: "вший", verb: "исправить" },
+        { before: "зате", answer: "я", after: "вший", verb: "затеять" }, // В тексте "зате_вший" встречается дважды, оставил оба
+        { before: "измуч", answer: "и", after: "вшийся", verb: "измучиться" },
+        { before: "подта", answer: "я", after: "вший", verb: "подтаять" },
+        { before: "приголуб", answer: "и", after: "вший", verb: "приголубить" },
+        { before: "обессмерт", answer: "и", after: "вший", verb: "обессмертить" }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+
+    // Генерация теста
+    questions.forEach((q, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question';
+        
+        questionDiv.innerHTML = `
+            <div class="word-group">
+                <span>${q.before}</span>
+                <input type="text" maxlength="1" id="input-letter-${index}" autocomplete="off" spellcheck="false">
+                <span>${q.after}</span>
+            </div>
+            <span class="arrow">—</span>
+            <div class="word-group">
+                <input type="text" class="long-input" id="input-verb-${index}" autocomplete="off" spellcheck="false" placeholder="инфинитив">
+            </div>
+        `;
+        quizContainer.appendChild(questionDiv);
+    });
+
+    // Функция проверки
+    function checkAnswers() {
+        let correctLetters = 0;
+        let correctVerbs = 0;
+
+        questions.forEach((q, index) => {
+            const inputLetter = document.getElementById(`input-letter-${index}`);
+            const inputVerb = document.getElementById(`input-verb-${index}`);
+
+            const userLetter = inputLetter.value.trim().toLowerCase();
+            const userVerb = inputVerb.value.trim().toLowerCase();
+
+            // Проверка буквы
+            if (userLetter === q.answer.toLowerCase()) {
+                correctLetters++;
+                inputLetter.style.color = '#27ae60';
+                inputLetter.style.borderBottomColor = '#27ae60';
+                inputLetter.style.fontWeight = 'bold';
+            } else {
+                inputLetter.style.color = '#c0392b';
+                inputLetter.style.borderBottomColor = '#c0392b';
+                inputLetter.style.fontWeight = 'bold';
+            }
+
+            // Проверка глагола
+            if (userVerb === q.verb.toLowerCase()) {
+                correctVerbs++;
+                inputVerb.style.color = '#27ae60';
+                inputVerb.style.borderBottomColor = '#27ae60';
+                inputVerb.style.fontWeight = 'bold';
+            } else {
+                inputVerb.style.color = '#c0392b';
+                inputVerb.style.borderBottomColor = '#c0392b';
+                inputVerb.style.fontWeight = 'bold';
+            }
+        });
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.color = '#2c3e50';
+        
+        let message = `Буквы: верно ${correctLetters} из ${questions.length}.<br>`;
+        message += `Инфинитивы: верно ${correctVerbs} из ${questions.length}.`;
+        
+        if (correctLetters === questions.length && correctVerbs === questions.length) {
+            resultDiv.style.color = '#27ae60';
+            message = "Превосходно! Все ответы абсолютно верны!";
+        }
+
+        resultDiv.innerHTML = message;
+    }
+</script>
+
+</body>
+</html>
